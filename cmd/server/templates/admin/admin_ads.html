@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin - Ads</title></head>
+<body><h1>Manage Ads</h1><a href="/admin/ads/create">+ Create Ad</a>
+<table><tr><th>Title</th><th>Placement</th><th>Active</th><th>Actions</th></tr>
+{{range .ads}}<tr><td>{{.Title}}</td><td>{{.Placement}}</td><td>{{.IsActive}}</td><td><a href="/admin/ads/{{.ID}}/edit">Edit</a> | <form method="POST" action="/admin/ads/{{.ID}}/delete" style="display:inline"><button>Delete</button></form></td></tr>{{end}}
+</table></body></html>

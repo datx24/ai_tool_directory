@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{.seo.Title}}</title></head>
+<body>
+    <h1>{{.tool.Name}}</h1>
+    <p>{{derefStr .tool.ShortDescription}}</p>
+    <div>{{safeHTML (derefStr .tool.FullDescription)}}</div>
+    <p>Category: {{.tool.Category.Name}}</p>
+    <p>Rating: {{starRating .tool.RatingAverage}} ({{.tool.RatingCount}} reviews)</p>
+    <p>Pricing: {{pricingLabel (printf "%s" .tool.PricingType)}}</p>
+    {{if .tool.AffiliateURL}}<a href="/go/{{.tool.Slug}}">Visit Tool →</a>{{end}}
+
+    <h2>Reviews</h2>
+    {{range .tool.Reviews}}
+    <div>
+        <strong>{{.User.Name}}</strong> - {{.Rating}}/5
+        <p>{{.Content}}</p>
+    </div>
+    {{end}}
+    <a href="/tools/{{.tool.Slug}}/review">Write a Review</a>
+
+    <h2>Alternatives</h2>
+    {{range .alternatives}}
+    <a href="/tools/{{.Slug}}">{{.Name}}</a>
+    {{end}}
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin - Analytics</title></head>
+<body><h1>Analytics</h1>
+<h2>Top Tools by Views</h2>
+<table><tr><th>Tool</th><th>Views</th><th>Clicks</th></tr>
+{{range .toolStats}}<tr><td>{{.Name}}</td><td>{{.ViewCount}}</td><td>{{.ClickCount}}</td></tr>{{end}}
+</table>
+<h2>Recent Searches</h2>
+<table><tr><th>Query</th><th>Results</th></tr>
+{{range .searches}}<tr><td>{{.Query}}</td><td>{{.Results}}</td></tr>{{end}}
+</table></body></html>

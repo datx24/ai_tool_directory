@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{.seo.Title}}</title></head>
+<body>
+    <article>
+        <h1>{{.post.Title}}</h1>
+        <small>By {{.post.Author.Name}} · {{formatDate .post.PublishedAt}}</small>
+        <div>{{safeHTML .post.HTMLContent}}</div>
+    </article>
+    {{if .relatedPosts}}
+    <h2>Related Posts</h2>
+    {{range .relatedPosts}}<a href="/blog/{{.Slug}}">{{.Title}}</a>{{end}}
+    {{end}}
+</body>
+</html>

@@ -1,0 +1,315 @@
+// Prisma schema for AI Tools Directory
+// Using PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User ────────────────────────────────────────────
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  reviews   Review[]
+  blogPosts BlogPost[] @relation("BlogAuthor")
+  clicks    AffiliateClick[]
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+
+// ─── Category ────────────────────────────────────────
+model Category {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String?  @db.Text
+  icon            String?
+  metaTitle       String?  @map("meta_title")
+  metaDescription String?  @map("meta_description") @db.Text
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tools AiTool[]
+
+  @@map("categories")
+}
+
+// ─── AI Tool ─────────────────────────────────────────
+model AiTool {
+  id               String      @id @default(cuid())
+  name             String
+  slug             String      @unique
+  shortDescription String?     @map("short_description") @db.Text
+  fullDescription  String?     @map("full_description") @db.Text
+  logoUrl          String?     @map("logo_url")
+  websiteUrl       String?     @map("website_url")
+  affiliateUrl     String?     @map("affiliate_url")
+  pricingType      PricingType @default(FREE) @map("pricing_type")
+  startingPrice    Decimal?    @map("starting_price") @db.Decimal(10, 2)
+  currency         String      @default("USD")
+  billingCycle     String?     @map("billing_cycle")
+  categoryId       String      @map("category_id")
+  tags             String[]    @default([])
+  pros             String[]    @default([])
+  cons             String[]    @default([])
+  useCases         String[]    @default([]) @map("use_cases")
+  ratingAverage    Decimal     @default(0) @map("rating_average") @db.Decimal(3, 2)
+  ratingCount      Int         @default(0) @map("rating_count")
+  viewCount        Int         @default(0) @map("view_count")
+  clickCount       Int         @default(0) @map("click_count")
+  isFeatured       Boolean     @default(false) @map("is_featured")
+  isSponsored      Boolean     @default(false) @map("is_sponsored")
+  status           ToolStatus  @default(DRAFT)
+  metaTitle        String?     @map("meta_title")
+  metaDescription  String?     @map("meta_description") @db.Text
+  canonicalUrl     String?     @map("canonical_url")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  category     Category         @relation(fields: [categoryId], references: [id])
+  pricingPlans PricingPlan[]
+  reviews      Review[]
+  clicks       AffiliateClick[]
+  comparisons  ComparisonTool[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([isFeatured])
+  @@index([slug])
+  @@map("ai_tools")
+}
+
+enum PricingType {
+  FREE
+  FREEMIUM
+  PAID
+  FREE_TRIAL
+}
+
+enum ToolStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// ─── Pricing Plan ────────────────────────────────────
+model PricingPlan {
+  id           String   @id @default(cuid())
+  toolId       String   @map("tool_id")
+  name         String
+  price        Decimal  @db.Decimal(10, 2)
+  currency     String   @default("USD")
+  billingCycle String?  @map("billing_cycle")
+  features     String[] @default([])
+  limitations  String[] @default([])
+  isPopular    Boolean  @default(false) @map("is_popular")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tool AiTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId])
+  @@map("pricing_plans")
+}
+
+// ─── Review ──────────────────────────────────────────
+model Review {
+  id        String       @id @default(cuid())
+  toolId    String       @map("tool_id")
+  userId    String       @map("user_id")
+  rating    Int
+  title     String
+  content   String       @db.Text
+  pros      String[]     @default([])
+  cons      String[]     @default([])
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  tool AiTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([toolId])
+  @@index([userId])
+  @@index([status])
+  @@map("reviews")
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ─── Comparison ──────────────────────────────────────
+model Comparison {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  description     String?  @db.Text
+  conclusion      String?  @db.Text
+  metaTitle       String?  @map("meta_title")
+  metaDescription String?  @map("meta_description") @db.Text
+  status          ToolStatus @default(DRAFT)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tools ComparisonTool[]
+
+  @@map("comparisons")
+}
+
+model ComparisonTool {
+  id           String @id @default(cuid())
+  comparisonId String @map("comparison_id")
+  toolId       String @map("tool_id")
+  sortOrder    Int    @default(0) @map("sort_order")
+
+  comparison Comparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+  tool       AiTool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([comparisonId, toolId])
+  @@map("comparison_tools")
+}
+
+// ─── Blog Post ───────────────────────────────────────
+model BlogPost {
+  id              String     @id @default(cuid())
+  title           String
+  slug            String     @unique
+  excerpt         String?    @db.Text
+  content         String     @db.Text
+  coverImage      String?    @map("cover_image")
+  authorId        String     @map("author_id")
+  status          ToolStatus @default(DRAFT)
+  metaTitle       String?    @map("meta_title")
+  metaDescription String?    @map("meta_description") @db.Text
+  canonicalUrl    String?    @map("canonical_url")
+  publishedAt     DateTime?  @map("published_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  author User @relation("BlogAuthor", fields: [authorId], references: [id])
+
+  @@index([authorId])
+  @@index([status])
+  @@index([slug])
+  @@map("blog_posts")
+}
+
+// ─── Ad Banner ───────────────────────────────────────
+model AdBanner {
+  id        String      @id @default(cuid())
+  title     String
+  imageUrl  String?     @map("image_url")
+  targetUrl String      @map("target_url")
+  placement AdPlacement
+  startsAt  DateTime    @map("starts_at")
+  endsAt    DateTime    @map("ends_at")
+  isActive  Boolean     @default(true) @map("is_active")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  impressions AdImpression[]
+  adClicks    AdClick[]
+
+  @@map("ad_banners")
+}
+
+enum AdPlacement {
+  HOMEPAGE_TOP
+  SIDEBAR
+  TOOL_DETAIL
+  CATEGORY_PAGE
+  BLOG_POST
+}
+
+// ─── Affiliate Click ─────────────────────────────────
+model AffiliateClick {
+  id        String   @id @default(cuid())
+  toolId    String   @map("tool_id")
+  userId    String?  @map("user_id")
+  ipHash    String   @map("ip_hash")
+  userAgent String?  @map("user_agent")
+  referrer  String?
+  clickedAt DateTime @default(now()) @map("clicked_at")
+
+  tool AiTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([toolId])
+  @@index([clickedAt])
+  @@map("affiliate_clicks")
+}
+
+// ─── Ad Impression ───────────────────────────────────
+model AdImpression {
+  id        String   @id @default(cuid())
+  adId      String   @map("ad_id")
+  pageUrl   String   @map("page_url")
+  ipHash    String   @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ad AdBanner @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([adId])
+  @@map("ad_impressions")
+}
+
+// ─── Ad Click ────────────────────────────────────────
+model AdClick {
+  id        String   @id @default(cuid())
+  adId      String   @map("ad_id")
+  pageUrl   String   @map("page_url")
+  ipHash    String   @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ad AdBanner @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([adId])
+  @@map("ad_clicks")
+}
+
+// ─── Search Query Log ────────────────────────────────
+model SearchQuery {
+  id        String   @id @default(cuid())
+  query     String
+  results   Int      @default(0)
+  ipHash    String?  @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("search_queries")
+}
+
+// ─── Page View ───────────────────────────────────────
+model PageView {
+  id        String   @id @default(cuid())
+  pageType  String   @map("page_type")
+  pageId    String?  @map("page_id")
+  pageUrl   String   @map("page_url")
+  ipHash    String?  @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([pageType, pageId])
+  @@index([createdAt])
+  @@map("page_views")
+}

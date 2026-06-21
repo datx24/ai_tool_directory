@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Write Review</title></head>
+<body>
+    <h1>Review: {{.tool.Name}}</h1>
+    <form method="POST" action="/tools/{{.tool.Slug}}/review">
+        <label>Rating (1-5):</label>
+        <select name="rating" required>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Average</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Terrible</option>
+        </select>
+        <input type="text" name="title" placeholder="Review Title" required>
+        <textarea name="content" placeholder="Your review..." required></textarea>
+        <textarea name="pros" placeholder="Pros (one per line)"></textarea>
+        <textarea name="cons" placeholder="Cons (one per line)"></textarea>
+        <button type="submit">Submit Review</button>
+    </form>
+</body>
+</html>

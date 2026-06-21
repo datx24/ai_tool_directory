@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.seo.Title}}</title>
+    <meta name="description" content="{{.seo.Description}}">
+    <link rel="canonical" href="{{.seo.Canonical}}">
+    {{if .seo.NoIndex}}<meta name="robots" content="noindex, nofollow">{{end}}
+    <meta property="og:title" content="{{.seo.OG.Title}}">
+    <meta property="og:description" content="{{.seo.OG.Description}}">
+    <meta property="og:url" content="{{.seo.OG.URL}}">
+    <meta property="og:image" content="{{.seo.OG.Image}}">
+    <meta property="og:type" content="{{.seo.OG.Type}}">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">🤖 {{.site.name}}</a>
+            <a href="/tools">Tools</a>
+            <a href="/categories">Categories</a>
+            <a href="/compare">Compare</a>
+            <a href="/blog">Blog</a>
+            <a href="/search">Search</a>
+            {{if .currentUser}}
+                <a href="/logout">Logout</a>
+            {{else}}
+                <a href="/login">Login</a>
+            {{end}}
+        </nav>
+    </header>
+    <main>
+        <h1>Find the Best AI Tools for Your Workflow</h1>
+        <p>Discover, compare, and review the best AI tools.</p>
+
+        {{if .categories}}
+        <section>
+            <h2>Categories</h2>
+            {{range .categories}}
+            <a href="/categories/{{.Slug}}">{{.Name}} ({{.ToolCount}})</a>
+            {{end}}
+        </section>
+        {{end}}
+
+        {{if .featuredTools}}
+        <section>
+            <h2>Featured Tools</h2>
+            {{range .featuredTools}}
+            <div>
+                <a href="/tools/{{.Slug}}">{{.Name}}</a>
+                <span>{{.Category.Name}}</span>
+            </div>
+            {{end}}
+        </section>
+        {{end}}
+
+        {{if .latestTools}}
+        <section>
+            <h2>Latest Tools</h2>
+            {{range .latestTools}}
+            <div>
+                <a href="/tools/{{.Slug}}">{{.Name}}</a>
+            </div>
+            {{end}}
+        </section>
+        {{end}}
+    </main>
+</body>
+</html>

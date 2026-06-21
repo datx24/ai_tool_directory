@@ -1,0 +1,51 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/ai-tools-directory-server
+/bin/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Go
+/vendor/
+go.sum
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+dist/
+*.tsbuildinfo
+
+# Uploads
+public/uploads/*
+!public/uploads/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test
+coverage.out
+coverage/
+
+# Misc
+*.tgz
+.vercel

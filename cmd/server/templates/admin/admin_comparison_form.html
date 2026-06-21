@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>{{if .editing}}Edit{{else}}Create{{end}} Comparison</title></head>
+<body><h1>{{if .editing}}Edit{{else}}Create{{end}} Comparison</h1>
+<form method="POST" action="{{if .editing}}/admin/comparisons/{{.comparison.ID}}{{else}}/admin/comparisons{{end}}">
+<input type="text" name="title" placeholder="Title" value="{{if .comparison}}{{.comparison.Title}}{{end}}" required>
+<textarea name="description">{{if .comparison}}{{derefStr .comparison.Description}}{{end}}</textarea>
+<textarea name="conclusion">{{if .comparison}}{{derefStr .comparison.Conclusion}}{{end}}</textarea>
+<select name="status"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select>
+<select name="toolIds" multiple>{{range .allTools}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+<button type="submit">Save</button></form></body></html>

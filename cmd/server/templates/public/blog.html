@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{.seo.Title}}</title></head>
+<body>
+    <h1>AI Tools Blog</h1>
+    {{range .posts}}
+    <article>
+        <h2><a href="/blog/{{.Slug}}">{{.Title}}</a></h2>
+        {{if .Excerpt}}<p>{{derefStr .Excerpt}}</p>{{end}}
+        <small>By {{.Author.Name}} · {{formatDate .PublishedAt}}</small>
+    </article>
+    {{end}}
+    {{if .pagination.HasPrev}}<a href="?page={{.pagination.PrevPage}}">← Prev</a>{{end}}
+    {{if .pagination.HasNext}}<a href="?page={{.pagination.NextPage}}">Next →</a>{{end}}
+</body>
+</html>

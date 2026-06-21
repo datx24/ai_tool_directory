@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #0c0c14;
+  --color-surface-2: #13131f;
+  --color-surface-3: #1a1a2e;
+  --color-border: #252540;
+  --color-border-hover: #3a3a5c;
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-accent: #22d3ee;
+  --color-accent-2: #a78bfa;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-surface text-zinc-200 antialiased;
+}
+
+/* Smooth focus ring */
+*:focus-visible {
+  @apply outline-2 outline-offset-2 outline-primary rounded-sm;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Glass card utility */
+.glass {
+  @apply bg-surface-2/60 backdrop-blur-md border border-border rounded-2xl;
+}
+
+.glass-hover {
+  @apply transition-all duration-200;
+}
+.glass-hover:hover {
+  @apply border-border-hover bg-surface-2/80 -translate-y-0.5;
+}
+
+/* Gradient text utility */
+.gradient-text {
+  @apply bg-gradient-to-r from-primary via-accent to-accent-2 bg-clip-text text-transparent;
+}

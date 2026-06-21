@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>{{if .editing}}Edit{{else}}Create{{end}} Ad</title></head>
+<body><h1>{{if .editing}}Edit{{else}}Create{{end}} Ad</h1>
+<form method="POST" action="{{if .editing}}/admin/ads/{{.ad.ID}}{{else}}/admin/ads{{end}}">
+<input type="text" name="title" placeholder="Title" value="{{if .ad}}{{.ad.Title}}{{end}}" required>
+<input type="text" name="imageUrl" placeholder="Image URL" value="{{if .ad}}{{derefStr .ad.ImageURL}}{{end}}">
+<input type="text" name="targetUrl" placeholder="Target URL" value="{{if .ad}}{{.ad.TargetURL}}{{end}}" required>
+<select name="placement"><option value="HOMEPAGE_TOP">Homepage Top</option><option value="SIDEBAR">Sidebar</option><option value="TOOL_DETAIL">Tool Detail</option><option value="CATEGORY_PAGE">Category Page</option><option value="BLOG_POST">Blog Post</option></select>
+<input type="date" name="startsAt"><input type="date" name="endsAt">
+<label><input type="checkbox" name="isActive" {{if .ad}}{{if .ad.IsActive}}checked{{end}}{{end}}> Active</label>
+<button type="submit">Save</button></form></body></html>

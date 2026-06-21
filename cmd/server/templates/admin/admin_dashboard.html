@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Admin Dashboard</title></head>
+<body>
+    <h1>Admin Dashboard</h1>
+    <nav><a href="/admin/tools">Tools</a> | <a href="/admin/categories">Categories</a> | <a href="/admin/reviews">Reviews</a> | <a href="/admin/comparisons">Comparisons</a> | <a href="/admin/blog">Blog</a> | <a href="/admin/ads">Ads</a> | <a href="/admin/analytics">Analytics</a> | <a href="/">← Site</a></nav>
+    {{if .stats}}
+    <div>
+        <p>Published Tools: {{.stats.TotalTools}}</p>
+        <p>Pending Reviews: {{.stats.PendingReviews}}</p>
+        <p>Total Clicks: {{.stats.TotalClicks}}</p>
+        <p>Active Ads: {{.stats.ActiveAds}}</p>
+    </div>
+    {{end}}
+</body>
+</html>

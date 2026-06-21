@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{if .editing}}Edit{{else}}Create{{end}} Tool</title></head>
+<body>
+    <h1>{{if .editing}}Edit{{else}}Create{{end}} Tool</h1>
+    <form method="POST" action="{{if .editing}}/admin/tools/{{.tool.ID}}{{else}}/admin/tools{{end}}">
+        <input type="text" name="name" placeholder="Name" value="{{if .tool}}{{.tool.Name}}{{end}}" required>
+        <textarea name="shortDescription" placeholder="Short Description">{{if .tool}}{{derefStr .tool.ShortDescription}}{{end}}</textarea>
+        <textarea name="fullDescription" placeholder="Full Description">{{if .tool}}{{derefStr .tool.FullDescription}}{{end}}</textarea>
+        <input type="text" name="logoUrl" placeholder="Logo URL" value="{{if .tool}}{{derefStr .tool.LogoURL}}{{end}}">
+        <input type="text" name="websiteUrl" placeholder="Website URL" value="{{if .tool}}{{derefStr .tool.WebsiteURL}}{{end}}">
+        <input type="text" name="affiliateUrl" placeholder="Affiliate URL" value="{{if .tool}}{{derefStr .tool.AffiliateURL}}{{end}}">
+        <select name="categoryId">{{range .categories}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+        <select name="pricingType"><option value="FREE">Free</option><option value="FREEMIUM">Freemium</option><option value="PAID">Paid</option><option value="FREE_TRIAL">Free Trial</option></select>
+        <select name="status"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="ARCHIVED">Archived</option></select>
+        <input type="text" name="tags" placeholder="Tags (comma-separated)">
+        <button type="submit">Save</button>
+    </form>
+</body>
+</html>

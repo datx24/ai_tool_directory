@@ -1,0 +1,43 @@
+{
+  "name": "ai-tools-directory",
+  "version": "1.0.0",
+  "description": "AI Tools Directory - Find the best AI tools for your workflow",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "seed": "node prisma/seed.js",
+    "migrate": "npx prisma migrate dev",
+    "generate": "npx prisma generate",
+    "build:css": "node scripts/build-css.js"
+  },
+  "keywords": ["ai-tools", "directory", "ai", "saas"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "connect-flash": "^0.1.1",
+    "cookie-parser": "^1.4.6",
+    "csurf": "^1.11.0",
+    "dompurify": "^3.0.6",
+    "dotenv": "^16.3.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.4",
+    "express-session": "^1.17.3",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "jsdom": "^23.0.1",
+    "marked": "^11.0.0",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.1",
+    "slugify": "^1.6.6",
+    "xml": "^1.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "prisma": "^6.9.0"
+  }
+}

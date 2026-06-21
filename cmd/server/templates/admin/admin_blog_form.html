@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>{{if .editing}}Edit{{else}}Create{{end}} Blog Post</title></head>
+<body><h1>{{if .editing}}Edit{{else}}Create{{end}} Blog Post</h1>
+<form method="POST" action="{{if .editing}}/admin/blog/{{.post.ID}}{{else}}/admin/blog{{end}}">
+<input type="text" name="title" placeholder="Title" value="{{if .post}}{{.post.Title}}{{end}}" required>
+<textarea name="excerpt">{{if .post}}{{derefStr .post.Excerpt}}{{end}}</textarea>
+<textarea name="content" rows="15">{{if .post}}{{.post.Content}}{{end}}</textarea>
+<input type="text" name="coverImage" placeholder="Cover Image URL" value="{{if .post}}{{derefStr .post.CoverImage}}{{end}}">
+<select name="status"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select>
+<button type="submit">Save</button></form></body></html>

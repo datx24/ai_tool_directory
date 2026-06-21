@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Search</title></head>
+<body>
+    <h1>Search AI Tools</h1>
+    <form method="GET" action="/search">
+        <input type="text" name="q" value="{{.q}}" placeholder="Search tools...">
+        <button type="submit">Search</button>
+    </form>
+    {{if .q}}
+    <h2>Tools ({{.totalTools}})</h2>
+    {{range .tools}}<div><a href="/tools/{{.Slug}}">{{.Name}}</a></div>{{end}}
+    <h2>Blog Posts ({{.totalPosts}})</h2>
+    {{range .posts}}<div><a href="/blog/{{.Slug}}">{{.Title}}</a></div>{{end}}
+    {{end}}
+</body>
+</html>

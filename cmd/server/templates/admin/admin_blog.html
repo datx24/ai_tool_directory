@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin - Blog</title></head>
+<body><h1>Manage Blog Posts</h1><a href="/admin/blog/create">+ Create Post</a>
+<table><tr><th>Title</th><th>Status</th><th>Actions</th></tr>
+{{range .posts}}<tr><td>{{.Title}}</td><td>{{.Status}}</td><td><a href="/admin/blog/{{.ID}}/edit">Edit</a> | <form method="POST" action="/admin/blog/{{.ID}}/delete" style="display:inline"><button>Delete</button></form></td></tr>{{end}}
+</table></body></html>

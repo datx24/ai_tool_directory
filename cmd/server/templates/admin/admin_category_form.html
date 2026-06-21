@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>{{if .editing}}Edit{{else}}Create{{end}} Category</title></head>
+<body>
+    <h1>{{if .editing}}Edit{{else}}Create{{end}} Category</h1>
+    <form method="POST" action="{{if .editing}}/admin/categories/{{.category.ID}}{{else}}/admin/categories{{end}}">
+        <input type="text" name="name" placeholder="Name" value="{{if .category}}{{.category.Name}}{{end}}" required>
+        <textarea name="description" placeholder="Description">{{if .category}}{{derefStr .category.Description}}{{end}}</textarea>
+        <input type="text" name="icon" placeholder="Icon" value="{{if .category}}{{derefStr .category.Icon}}{{end}}">
+        <input type="number" name="sortOrder" placeholder="Sort Order" value="{{if .category}}{{.category.SortOrder}}{{end}}">
+        <input type="text" name="metaTitle" placeholder="Meta Title" value="{{if .category}}{{derefStr .category.MetaTitle}}{{end}}">
+        <textarea name="metaDescription" placeholder="Meta Description">{{if .category}}{{derefStr .category.MetaDescription}}{{end}}</textarea>
+        <button type="submit">Save</button>
+    </form>
+</body></html>

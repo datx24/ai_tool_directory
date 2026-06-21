@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin - Categories</title></head>
+<body>
+    <h1>Manage Categories</h1>
+    <a href="/admin/categories/create">+ Create Category</a>
+    <table><tr><th>Name</th><th>Slug</th><th>Order</th><th>Actions</th></tr>
+    {{range .categories}}<tr><td>{{.Name}}</td><td>{{.Slug}}</td><td>{{.SortOrder}}</td>
+    <td><a href="/admin/categories/{{.ID}}/edit">Edit</a> | <form method="POST" action="/admin/categories/{{.ID}}/delete" style="display:inline"><button>Delete</button></form></td></tr>{{end}}
+    </table>
+</body></html>

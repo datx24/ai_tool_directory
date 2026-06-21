@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>{{.seo.Title}}</title>
+    <meta name="description" content="{{.seo.Description}}">
+</head>
+<body>
+    <h1>Browse All AI Tools</h1>
+    {{range .tools}}
+    <div>
+        <a href="/tools/{{.Slug}}">{{.Name}}</a>
+        <span>{{.Category.Name}}</span>
+        <span>Rating: {{.RatingAverage}}</span>
+    </div>
+    {{end}}
+
+    {{if .pagination.HasPrev}}<a href="?page={{.pagination.PrevPage}}">← Prev</a>{{end}}
+    Page {{.pagination.CurrentPage}} of {{.pagination.TotalPages}}
+    {{if .pagination.HasNext}}<a href="?page={{.pagination.NextPage}}">Next →</a>{{end}}
+</body>
+</html>

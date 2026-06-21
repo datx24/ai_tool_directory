@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>{{.seo.Title}}</title></head>
+<body>
+    <h1>AI Tool Categories</h1>
+    {{range .categories}}
+    <div>
+        <a href="/categories/{{.Slug}}">{{.Name}}</a>
+        <span>{{.ToolCount}} tools</span>
+        {{if .Description}}<p>{{derefStr .Description}}</p>{{end}}
+    </div>
+    {{end}}
+</body>
+</html>

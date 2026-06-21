@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin - Reviews</title></head>
+<body>
+    <h1>Manage Reviews</h1>
+    <table><tr><th>Tool</th><th>User</th><th>Rating</th><th>Status</th><th>Actions</th></tr>
+    {{range .reviews}}<tr><td>{{.Tool.Name}}</td><td>{{.User.Name}}</td><td>{{.Rating}}</td><td>{{.Status}}</td>
+    <td>
+        <form method="POST" action="/admin/reviews/{{.ID}}/approve" style="display:inline"><button>✓</button></form>
+        <form method="POST" action="/admin/reviews/{{.ID}}/reject" style="display:inline"><button>✗</button></form>
+        <form method="POST" action="/admin/reviews/{{.ID}}/delete" style="display:inline"><button>🗑</button></form>
+    </td></tr>{{end}}
+    </table>
+</body></html>

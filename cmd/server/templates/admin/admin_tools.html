@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Admin - Tools</title></head>
+<body>
+    <h1>Manage Tools</h1>
+    <a href="/admin/tools/create">+ Create Tool</a>
+    <table>
+        <tr><th>Name</th><th>Category</th><th>Status</th><th>Actions</th></tr>
+        {{range .tools}}
+        <tr>
+            <td>{{.Name}}</td><td>{{.Category.Name}}</td><td>{{.Status}}</td>
+            <td><a href="/admin/tools/{{.ID}}/edit">Edit</a> | <form method="POST" action="/admin/tools/{{.ID}}/delete" style="display:inline"><button>Delete</button></form></td>
+        </tr>
+        {{end}}
+    </table>
+</body>
+</html>
