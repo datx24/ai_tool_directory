@@ -13,6 +13,7 @@ const ADMIN_NAV = [
   { label: "Reviews", href: "/admin/reviews", icon: "⭐" },
   { label: "Comparisons", href: "/admin/comparisons", icon: "⚖️" },
   { label: "Blog", href: "/admin/blog", icon: "📝" },
+  { label: "Crawler", href: "/admin/crawler", icon: "🕷️" },
   { label: "Ads", href: "/admin/ads", icon: "📢" },
   { label: "Analytics", href: "/admin/analytics", icon: "📈" },
 ];

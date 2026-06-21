@@ -9,16 +9,19 @@ import (
 
 // Handler holds shared dependencies for all handlers.
 type Handler struct {
-	Svc *services.Services
-	Cfg *config.Config
-	SEO *utils.SeoHelper
+	Svc            *services.Services
+	Cfg            *config.Config
+	SEO            *utils.SeoHelper
+	CrawlerService *services.CrawlerService
 }
 
 // NewHandler creates a new Handler.
 func NewHandler(svc *services.Services, cfg *config.Config) *Handler {
 	return &Handler{
-		Svc: svc,
-		Cfg: cfg,
-		SEO: utils.NewSeoHelper(cfg.SiteURL, cfg.SiteName),
+		Svc:            svc,
+		Cfg:            cfg,
+		SEO:            utils.NewSeoHelper(cfg.SiteURL, cfg.SiteName),
+		CrawlerService: services.NewCrawlerService(svc.DB()),
 	}
 }
+

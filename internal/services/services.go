@@ -5,6 +5,7 @@ import "gorm.io/gorm"
 
 // Services holds all service instances.
 type Services struct {
+	db         *gorm.DB
 	Tool       *ToolService
 	Category   *CategoryService
 	Auth       *AuthService
@@ -13,12 +14,19 @@ type Services struct {
 	Blog       *BlogService
 	Ad         *AdService
 	Analytics  *AnalyticsService
+	Crawler    *CrawlerService
+}
+
+// DB returns the underlying database connection.
+func (s *Services) DB() *gorm.DB {
+	return s.db
 }
 
 // NewServices creates all service instances with the given database connection.
 func NewServices(db *gorm.DB) *Services {
 	toolSvc := NewToolService(db)
 	return &Services{
+		db:         db,
 		Tool:       toolSvc,
 		Category:   NewCategoryService(db),
 		Auth:       NewAuthService(db),
@@ -27,5 +35,7 @@ func NewServices(db *gorm.DB) *Services {
 		Blog:       NewBlogService(db),
 		Ad:         NewAdService(db),
 		Analytics:  NewAnalyticsService(db),
+		Crawler:    NewCrawlerService(db),
 	}
 }
+

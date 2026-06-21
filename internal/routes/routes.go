@@ -170,7 +170,18 @@ func Setup(r *gin.Engine, h *handlers.Handler) {
 			adminAPI.PUT("/ads/:id", h.APIAdminAdUpdate)
 			adminAPI.DELETE("/ads/:id", h.APIAdminAdDelete)
 			adminAPI.GET("/analytics", h.APIAdminAnalytics)
+
+			// Crawler Pipeline
+			adminAPI.POST("/crawl-jobs", h.APICreateCrawlJob)
+			adminAPI.GET("/crawl-jobs", h.APIGetCrawlJobs)
+			adminAPI.GET("/crawl-jobs/:id", h.APIGetCrawlJob)
+			adminAPI.GET("/pending-tools", h.APIGetPendingTools)
+			adminAPI.GET("/pending-tools/:id", h.APIGetPendingTool)
+			adminAPI.PUT("/pending-tools/:id", h.APIUpdatePendingTool)
+			adminAPI.POST("/pending-tools/:id/approve", h.APIApprovePendingTool)
+			adminAPI.POST("/pending-tools/:id/reject", h.APIRejectPendingTool)
+			adminAPI.POST("/import/csv", h.APIImportCSV)
+			adminAPI.POST("/import/json", h.APIImportJSON)
 		}
 	}
 }
-

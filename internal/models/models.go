@@ -343,5 +343,10 @@ func AutoMigrate(db *gorm.DB) error {
 		&AdClick{},
 		&SearchQuery{},
 		&PageView{},
+		// Crawler pipeline
+		&CrawlJob{},
+		&CrawlSnapshot{},
+		&PendingTool{},
+		&DataSource{},
 	)
 }
