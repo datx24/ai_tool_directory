@@ -14,6 +14,8 @@ const ADMIN_NAV = [
   { label: "Comparisons", href: "/admin/comparisons", icon: "⚖️" },
   { label: "Blog", href: "/admin/blog", icon: "📝" },
   { label: "Crawler", href: "/admin/crawler", icon: "🕷️" },
+  { label: "Pending", href: "/admin/crawler/pending", icon: "📋", indent: true },
+  { label: "Sources", href: "/admin/crawler/data-sources", icon: "🔗", indent: true },
   { label: "Ads", href: "/admin/ads", icon: "📢" },
   { label: "Analytics", href: "/admin/analytics", icon: "📈" },
 ];
@@ -28,7 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-400 transition-colors hover:bg-surface-3 hover:text-white"
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-400 transition-colors hover:bg-surface-3 hover:text-white ${"indent" in item && item.indent ? "pl-8 text-xs" : ""}`}
             >
               <span>{item.icon}</span>
               {item.label}

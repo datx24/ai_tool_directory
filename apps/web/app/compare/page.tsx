@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Compare the best AI tools side by side. Features, pricing, pros & cons.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function ComparePage() {
   const { comparisons } = await getComparisons();

@@ -25,6 +25,7 @@ type Config struct {
 	Pagination PaginationConfig
 	RateLimit  RateLimitConfig
 	Upload     UploadConfig
+	Crawler    CrawlerConfig
 }
 
 type SessionConfig struct {
@@ -60,6 +61,15 @@ type RateLimitConfig struct {
 type UploadConfig struct {
 	MaxSize      int64
 	AllowedTypes []string
+}
+
+type CrawlerConfig struct {
+	ProductHuntToken string
+	GitHubToken      string
+	TimeoutSeconds   int
+	RateLimitMs      int
+	MaxRetries       int
+	MaxBodySize      int64 // bytes
 }
 
 // Load reads environment variables and returns a Config.
@@ -111,12 +121,30 @@ func Load() *Config {
 			MaxSize:      5 * 1024 * 1024, // 5MB
 			AllowedTypes: []string{"image/jpeg", "image/png", "image/webp", "image/svg+xml"},
 		},
+
+		Crawler: CrawlerConfig{
+			ProductHuntToken: getEnv("PRODUCTHUNT_TOKEN", ""),
+			GitHubToken:      getEnv("GITHUB_TOKEN", ""),
+			TimeoutSeconds:   envInt("CRAWLER_TIMEOUT", 15),
+			RateLimitMs:      envInt("CRAWLER_RATE_LIMIT_MS", 2000),
+			MaxRetries:       envInt("CRAWLER_MAX_RETRIES", 3),
+			MaxBodySize:      int64(envInt("CRAWLER_MAX_BODY_MB", 2)) * 1024 * 1024,
+		},
 	}
 }
 
 func getEnv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
+	}
+	return fallback
+}
+
+func envInt(key string, fallback int) int {
+	if v := os.Getenv(key); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			return n
+		}
 	}
 	return fallback
 }

@@ -11,37 +11,74 @@ const SOURCE_TYPES = [
   { value: "rss", label: "RSS Feed" },
 ];
 
+const API = "/api/admin";
+
 export default function AdminCrawlerPage() {
   const [jobs, setJobs] = useState<CrawlJob[]>([]);
   const [sourceType, setSourceType] = useState("official_site");
   const [sourceUrl, setSourceUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [importStatus, setImportStatus] = useState<{ text: string; ok: boolean } | null>(null);
 
   useEffect(() => { loadJobs(); }, []);
 
   async function loadJobs() {
-    const res = await fetch("/api/admin/crawl-jobs");
-    const data = await res.json();
-    setJobs(data.jobs || []);
+    try {
+      const res = await fetch(`${API}/crawl-jobs`);
+      const data = await res.json();
+      setJobs(data.jobs || []);
+    } catch { /* empty */ }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true); setMessage("");
     try {
-      const res = await fetch("/api/admin/crawl-jobs", {
+      const res = await fetch(`${API}/crawl-jobs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sourceType, sourceUrl: sourceUrl }),
+        body: JSON.stringify({ sourceType, sourceUrl }),
       });
       const data = await res.json();
       if (!res.ok) { setMessage(`Error: ${data.error}`); return; }
       setMessage("✅ Crawl job created and started!");
       setSourceUrl("");
-      setTimeout(loadJobs, 1000);
+      setTimeout(loadJobs, 1500);
     } catch { setMessage("Network error"); }
     finally { setSubmitting(false); }
+  }
+
+  async function runImporter(type: "producthunt" | "github" | "rss") {
+    setImportStatus({ text: `Starting ${type} import...`, ok: true });
+    try {
+      let endpoint = "";
+      let body = {};
+      if (type === "producthunt") {
+        endpoint = "/import/producthunt";
+        body = { topics: ["artificial-intelligence", "ai", "productivity", "developer-tools", "design-tools", "chatbot"] };
+      } else if (type === "github") {
+        endpoint = "/import/github";
+        body = { topics: ["artificial-intelligence", "llm", "ai-agent", "rag", "stable-diffusion", "text-to-speech", "speech-to-text", "computer-vision", "ai-tool", "chatbot"], minStars: 100 };
+      } else if (type === "rss") {
+        endpoint = "/rss/fetch-all";
+      }
+
+      const res = await fetch(`${API}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setImportStatus({ text: `✅ ${data.message || "Import started!"}${data.job ? ` Job: ${data.job.id}` : ""}`, ok: true });
+        setTimeout(loadJobs, 2000);
+      } else {
+        setImportStatus({ text: `Error: ${data.error}`, ok: false });
+      }
+    } catch (e) {
+      setImportStatus({ text: `Network error: ${e}`, ok: false });
+    }
   }
 
   function statusBadge(status: string) {
@@ -57,11 +94,37 @@ export default function AdminCrawlerPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-white">Crawler Pipeline</h1>
-      <p className="mt-1 text-sm text-zinc-500">Crawl websites to discover new AI tools</p>
+      <p className="mt-1 text-sm text-zinc-500">Crawl websites and import AI tools from multiple sources</p>
+
+      {/* Import buttons */}
+      <div className="mt-6 glass p-6">
+        <h2 className="text-lg font-semibold text-white mb-4">🚀 Quick Import</h2>
+        <div className="flex flex-wrap gap-3">
+          <button onClick={() => runImporter("producthunt")}
+            className="rounded-xl bg-[#da552f]/10 border border-[#da552f]/20 px-5 py-3 text-sm font-semibold text-[#da552f] hover:bg-[#da552f]/20 transition-colors flex items-center gap-2">
+            <span className="text-lg">🏆</span> Product Hunt Import
+          </button>
+          <button onClick={() => runImporter("github")}
+            className="rounded-xl bg-[#238636]/10 border border-[#238636]/20 px-5 py-3 text-sm font-semibold text-[#238636] hover:bg-[#238636]/20 transition-colors flex items-center gap-2">
+            <span className="text-lg">🐙</span> GitHub Topics Import
+          </button>
+          <button onClick={() => runImporter("rss")}
+            className="rounded-xl bg-amber-400/10 border border-amber-400/20 px-5 py-3 text-sm font-semibold text-amber-400 hover:bg-amber-400/20 transition-colors flex items-center gap-2">
+            <span className="text-lg">📡</span> Fetch All RSS Feeds
+          </button>
+        </div>
+        {importStatus && (
+          <p className={`mt-4 rounded-lg px-4 py-2 text-sm border ${importStatus.ok
+            ? "bg-emerald-400/10 text-emerald-400 border-emerald-400/20"
+            : "bg-red-400/10 text-red-400 border-red-400/20"}`}>
+            {importStatus.text}
+          </p>
+        )}
+      </div>
 
       {/* Create Crawl Job */}
       <div className="mt-6 glass p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">🕷️ New Crawl Job</h2>
+        <h2 className="text-lg font-semibold text-white mb-4">🕷️ Crawl Single URL</h2>
         {message && (
           <p className={`mb-4 rounded-lg px-4 py-2 text-sm ${message.startsWith("✅") ? "bg-emerald-400/10 text-emerald-400 border border-emerald-400/20" : "bg-red-400/10 text-red-400 border border-red-400/20"}`}>
             {message}
@@ -89,12 +152,15 @@ export default function AdminCrawlerPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/admin/crawler/pending" className="glass glass-hover px-5 py-3 text-sm font-medium text-white flex items-center gap-2">
           📋 Pending Tools
         </Link>
         <Link href="/admin/crawler/import" className="glass glass-hover px-5 py-3 text-sm font-medium text-white flex items-center gap-2">
           📥 Import CSV/JSON
+        </Link>
+        <Link href="/admin/crawler/data-sources" className="glass glass-hover px-5 py-3 text-sm font-medium text-white flex items-center gap-2">
+          🔗 Data Sources
         </Link>
       </div>
 
@@ -113,6 +179,7 @@ export default function AdminCrawlerPage() {
                 <th className="px-4 py-3">URL</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 hidden sm:table-cell">Results</th>
                 <th className="px-4 py-3 hidden sm:table-cell">Created</th>
                 <th className="px-4 py-3 text-right">Details</th>
               </tr>
@@ -125,8 +192,11 @@ export default function AdminCrawlerPage() {
                       {job.sourceUrl}
                     </a>
                   </td>
-                  <td className="px-4 py-3 text-sm text-zinc-500">{job.sourceType}</td>
+                  <td className="px-4 py-3">
+                    <span className="rounded-full bg-surface-3 px-2 py-0.5 text-xs text-zinc-400">{job.sourceType}</span>
+                  </td>
                   <td className="px-4 py-3"><span className={statusBadge(job.status)}>{job.status}</span></td>
+                  <td className="px-4 py-3 text-sm text-zinc-500 hidden sm:table-cell">{job.resultCount || "—"}</td>
                   <td className="px-4 py-3 text-sm text-zinc-500 hidden sm:table-cell">
                     {new Date(job.createdAt).toLocaleString()}
                   </td>

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Browse AI tools by category. Find the best tools for writing, design, code, marketing, and more.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage() {
   const { categories } = await getCategories();

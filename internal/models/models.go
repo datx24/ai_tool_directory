@@ -348,5 +348,6 @@ func AutoMigrate(db *gorm.DB) error {
 		&CrawlSnapshot{},
 		&PendingTool{},
 		&DataSource{},
+		&ToolUpdate{},
 	)
 }

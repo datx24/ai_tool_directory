@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Latest articles, guides, and reviews about AI tools and technology.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const params = await searchParams;

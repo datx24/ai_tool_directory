@@ -182,6 +182,22 @@ func Setup(r *gin.Engine, h *handlers.Handler) {
 			adminAPI.POST("/pending-tools/:id/reject", h.APIRejectPendingTool)
 			adminAPI.POST("/import/csv", h.APIImportCSV)
 			adminAPI.POST("/import/json", h.APIImportJSON)
+
+			// New Importers
+			adminAPI.POST("/import/producthunt", h.APIImportProductHunt)
+			adminAPI.POST("/import/github", h.APIImportGitHub)
+			adminAPI.POST("/rss/fetch", h.APIFetchRSS)
+			adminAPI.POST("/rss/fetch-all", h.APIFetchAllRSS)
+
+			// Data Sources
+			adminAPI.GET("/data-sources", h.APIGetDataSources)
+			adminAPI.POST("/data-sources", h.APICreateDataSource)
+			adminAPI.PUT("/data-sources/:id", h.APIUpdateDataSource)
+			adminAPI.DELETE("/data-sources/:id", h.APIDeleteDataSource)
+
+			// Tool Updates
+			adminAPI.GET("/tool-updates", h.APIGetToolUpdates)
+			adminAPI.POST("/tool-updates/:id/reviewed", h.APIMarkUpdateReviewed)
 		}
 	}
 }

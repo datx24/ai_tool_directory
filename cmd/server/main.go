@@ -42,6 +42,7 @@ func main() {
 
 	// Initialize services
 	svc := services.NewServices(db)
+	svc.InitCrawlerServices(&cfg.Crawler)
 
 	// Seed admin user
 	if err := svc.Auth.EnsureAdmin(cfg.Admin.Name, cfg.Admin.Email, cfg.Admin.Password); err != nil {

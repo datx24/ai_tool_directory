@@ -17,6 +17,7 @@ const (
 	SourceRSS          SourceType = "rss"
 	SourceCSV          SourceType = "csv"
 	SourceJSON         SourceType = "json"
+	SourceManual       SourceType = "manual"
 )
 
 type CrawlJobStatus string
@@ -56,6 +57,8 @@ type CrawlJob struct {
 	StartedAt    *time.Time     `gorm:"column:started_at" json:"startedAt"`
 	FinishedAt   *time.Time     `gorm:"column:finished_at" json:"finishedAt"`
 	ErrorMessage *string        `gorm:"column:error_message;type:text" json:"errorMessage"`
+	ResultCount  int            `gorm:"column:result_count;default:0" json:"resultCount"`
+	SearchConfig *string        `gorm:"column:search_config;type:jsonb" json:"searchConfig"`
 	CreatedBy    string         `gorm:"column:created_by" json:"createdBy"`
 	CreatedAt    time.Time      `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
 	UpdatedAt    time.Time      `gorm:"column:updated_at;autoUpdateTime" json:"updatedAt"`
@@ -139,3 +142,25 @@ type DataSource struct {
 }
 
 func (DataSource) TableName() string { return "data_sources" }
+
+// ─── Tool Update ─────────────────────────────────────
+
+// ToolUpdate stores RSS/changelog entries for tools.
+type ToolUpdate struct {
+	ID           string    `gorm:"primaryKey;type:varchar(25);default:gen_random_uuid()" json:"id"`
+	ToolID       string    `gorm:"column:tool_id;index" json:"toolId"`
+	DataSourceID *string   `gorm:"column:data_source_id" json:"dataSourceId"`
+	Title        string    `gorm:"not null" json:"title"`
+	Content      *string   `gorm:"type:text" json:"content"`
+	URL          *string   `json:"url"`
+	PublishedAt  time.Time `gorm:"column:published_at" json:"publishedAt"`
+	ContentHash  string    `gorm:"column:content_hash;index" json:"contentHash"`
+	IsReviewed   bool      `gorm:"column:is_reviewed;default:false" json:"isReviewed"`
+	CreatedAt    time.Time `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+
+	Tool       AiTool      `gorm:"foreignKey:ToolID;constraint:OnDelete:CASCADE" json:"tool,omitempty"`
+	DataSource *DataSource `gorm:"foreignKey:DataSourceID" json:"dataSource,omitempty"`
+}
+
+func (ToolUpdate) TableName() string { return "tool_updates" }
+

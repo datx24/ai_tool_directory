@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Explore our comprehensive directory of AI tools. Filter by category, pricing, and rating.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const PRICING_TYPES: PricingType[] = ["FREE", "FREEMIUM", "PAID", "FREE_TRIAL"];
 const SORT_OPTIONS = [

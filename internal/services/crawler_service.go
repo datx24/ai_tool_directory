@@ -698,3 +698,72 @@ func truncateStr(s string, max int) string {
 	if len(s) <= max { return s }
 	return s[:max]
 }
+
+// ─── Data Source Management ──────────────────────────
+
+// GetDataSources returns paginated data sources.
+func (s *CrawlerService) GetDataSources(page, limit int) ([]models.DataSource, int64, error) {
+	if page < 1 { page = 1 }
+	if limit < 1 { limit = 20 }
+	var total int64
+	s.db.Model(&models.DataSource{}).Count(&total)
+	var sources []models.DataSource
+	err := s.db.Preload("Tool").Order("created_at DESC").
+		Offset((page - 1) * limit).Limit(limit).Find(&sources).Error
+	return sources, total, err
+}
+
+// GetDataSource returns a single data source.
+func (s *CrawlerService) GetDataSource(id string) (*models.DataSource, error) {
+	var ds models.DataSource
+	err := s.db.Preload("Tool").First(&ds, "id = ?", id).Error
+	return &ds, err
+}
+
+// CreateDataSource creates a new data source link.
+func (s *CrawlerService) CreateDataSource(ds *models.DataSource) error {
+	return s.db.Create(ds).Error
+}
+
+// UpdateDataSource updates a data source.
+func (s *CrawlerService) UpdateDataSource(id string, data map[string]interface{}) error {
+	return s.db.Model(&models.DataSource{}).Where("id = ?", id).Updates(data).Error
+}
+
+// DeleteDataSource removes a data source.
+func (s *CrawlerService) DeleteDataSource(id string) error {
+	return s.db.Delete(&models.DataSource{}, "id = ?", id).Error
+}
+
+// ─── Tool Updates ────────────────────────────────────
+
+// GetToolUpdates returns updates for a tool.
+func (s *CrawlerService) GetToolUpdates(toolID string, limit int) ([]models.ToolUpdate, error) {
+	if limit < 1 { limit = 20 }
+	var updates []models.ToolUpdate
+	err := s.db.Where("tool_id = ?", toolID).Order("published_at DESC").
+		Limit(limit).Find(&updates).Error
+	return updates, err
+}
+
+// GetAllToolUpdates returns all updates paginated.
+func (s *CrawlerService) GetAllToolUpdates(page, limit int, reviewed *bool) ([]models.ToolUpdate, int64, error) {
+	if page < 1 { page = 1 }
+	if limit < 1 { limit = 20 }
+	query := s.db.Model(&models.ToolUpdate{})
+	if reviewed != nil {
+		query = query.Where("is_reviewed = ?", *reviewed)
+	}
+	var total int64
+	query.Count(&total)
+	var updates []models.ToolUpdate
+	err := query.Preload("Tool").Order("published_at DESC").
+		Offset((page - 1) * limit).Limit(limit).Find(&updates).Error
+	return updates, total, err
+}
+
+// MarkUpdateReviewed marks a tool update as reviewed.
+func (s *CrawlerService) MarkUpdateReviewed(id string) error {
+	return s.db.Model(&models.ToolUpdate{}).Where("id = ?", id).Update("is_reviewed", true).Error
+}
+
